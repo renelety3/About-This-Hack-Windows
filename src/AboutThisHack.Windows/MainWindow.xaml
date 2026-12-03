@@ -19,42 +19,9 @@
         <!-- Segmented control + app menu -->
         <Border Grid.Row="0" Background="{DynamicResource ToolbarBrush}" BorderBrush="Transparent" BorderThickness="0">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="40" />
-                </Grid.ColumnDefinitions>
-
                 <ListBox Style="{StaticResource SegmentedList}" ItemsSource="{Binding Tabs}"
                          SelectedIndex="{Binding SelectedTab}" Width="368" Height="30"
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
-
-                <Button x:Name="MenuButton" Grid.Column="1" Content="☰" FontSize="15" Width="28" Height="24"
-                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
-                        Foreground="{DynamicResource TextSecondary}" Background="Transparent"
-                        BorderThickness="0" Cursor="Hand" Click="MenuButton_Click">
-                    <Button.ContextMenu>
-                        <ContextMenu PlacementTarget="{Binding ElementName=MenuButton}" Width="230">
-                            <MenuItem Header="{x:Static local:Loc.About}" Command="{Binding OpenSystemReportCommand}" />
-                            <MenuItem Header="{x:Static local:Loc.CheckUpdates}" Command="{Binding CheckUpdatesCommand}" />
-                            <MenuItem Header="{x:Static local:Loc.Settings}" Command="{Binding OpenSettingsCommand}" />
-                            <Separator />
-                            <MenuItem Header="{x:Static local:Loc.Overview}" Command="{Binding SelectTabCommand}" CommandParameter="0" />
-                            <MenuItem Header="{x:Static local:Loc.Displays}" Command="{Binding SelectTabCommand}" CommandParameter="1" />
-                            <MenuItem Header="{x:Static local:Loc.Storage}" Command="{Binding SelectTabCommand}" CommandParameter="2" />
-                            <MenuItem Header="{x:Static local:Loc.Support}" Command="{Binding SelectTabCommand}" CommandParameter="3" />
-                            <Separator />
-                            <MenuItem Header="{x:Static local:Loc.CopySystemInfo}" Command="{Binding CopySystemInfoCommand}" />
-                            <MenuItem Header="{x:Static local:Loc.Repo}" Command="{Binding OpenLinkCommand}"
-                                      CommandParameter="{x:Static local:MainViewModel.RepoUrl}" />
-                            <MenuItem Header="{x:Static local:Loc.Issues}" Command="{Binding OpenLinkCommand}"
-                                      CommandParameter="{x:Static local:MainViewModel.IssuesUrl}" />
-                            <Separator />
-                            <MenuItem x:Name="ThemeMenuItem" Header="{x:Static local:Loc.DarkTheme}"
-                                      IsCheckable="True" Click="Theme_Click" />
-                            <MenuItem Header="{x:Static local:Loc.Exit}" Click="Exit_Click" />
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
             </Grid>
         </Border>
 

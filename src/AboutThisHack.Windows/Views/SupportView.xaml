@@ -15,6 +15,7 @@
                 <ColumnDefinition Width="40" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="32" />
             </Grid.ColumnDefinitions>
             <Image Source="{Binding Overview.OsImageName, Converter={StaticResource Artwork}}" Width="34" Height="34"
                    Stretch="Uniform" HorizontalAlignment="Left" />
@@ -28,6 +29,35 @@
                 <Button Content="{x:Static local:Loc.Issues}" Style="{StaticResource MacButton}" Margin="8,0,0,0"
                         Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static local:MainViewModel.IssuesUrl}" />
             </StackPanel>
+
+            <!-- Three-line menu, moved here from the title bar. -->
+            <Button x:Name="MenuButton" Grid.Column="3" Content="☰" FontSize="15" Width="28" Height="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Foreground="{DynamicResource TextSecondary}" Background="Transparent"
+                    BorderThickness="0" Cursor="Hand" Click="MenuButton_Click">
+                <Button.ContextMenu>
+                    <ContextMenu Width="230">
+                        <MenuItem Header="{x:Static local:Loc.About}" Command="{Binding OpenSystemReportCommand}" />
+                        <MenuItem Header="{x:Static local:Loc.CheckUpdates}" Command="{Binding CheckUpdatesCommand}" />
+                        <MenuItem Header="{x:Static local:Loc.Settings}" Command="{Binding OpenSettingsCommand}" />
+                        <Separator />
+                        <MenuItem Header="{x:Static local:Loc.Overview}" Command="{Binding SelectTabCommand}" CommandParameter="0" />
+                        <MenuItem Header="{x:Static local:Loc.Displays}" Command="{Binding SelectTabCommand}" CommandParameter="1" />
+                        <MenuItem Header="{x:Static local:Loc.Storage}" Command="{Binding SelectTabCommand}" CommandParameter="2" />
+                        <MenuItem Header="{x:Static local:Loc.Support}" Command="{Binding SelectTabCommand}" CommandParameter="3" />
+                        <Separator />
+                        <MenuItem Header="{x:Static local:Loc.CopySystemInfo}" Command="{Binding CopySystemInfoCommand}" />
+                        <MenuItem Header="{x:Static local:Loc.Repo}" Command="{Binding OpenLinkCommand}"
+                                  CommandParameter="{x:Static local:MainViewModel.RepoUrl}" />
+                        <MenuItem Header="{x:Static local:Loc.Issues}" Command="{Binding OpenLinkCommand}"
+                                  CommandParameter="{x:Static local:MainViewModel.IssuesUrl}" />
+                        <Separator />
+                        <MenuItem x:Name="ThemeMenuItem" Header="{x:Static local:Loc.DarkTheme}"
+                                  IsCheckable="True" Click="Theme_Click" />
+                        <MenuItem Header="{x:Static local:Loc.Exit}" Click="Exit_Click" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
         </Grid>
 
         <Border Grid.Row="1" Background="{DynamicResource CardBackground}" CornerRadius="8"

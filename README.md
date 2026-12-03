@@ -7,6 +7,10 @@ The application works **perfectly in wacOS**. **MyDockFinder has not been checke
 - wacOS: https://github.com/renzyxx/WacOS
 - My GitHub / user projects: https://github.com/renelety3
 
+## Screenshot
+
+![About This Hack screenshot](docs/screenshot.png)
+
 ## Overview
 
 Like the original, the app shows hardware information in an “About This Mac” style, but on Windows it intentionally presents the system as **macOS 27 Golden Gate** by default (matching name, version `27.0 (27A101)`, Darwin tooltip, Golden Gate artwork). You can switch the emulated macOS version from **Support → Install macOS…** between Big Sur 11 and Golden Gate 27.
