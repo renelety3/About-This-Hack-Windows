@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>About This Hack</AssemblyName>
+    <RootNamespace>AboutThisHack.Windows</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>About This Hack contributors</Company>
+    <Product>About This Hack for Windows</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <!-- Only for Screen.AllScreens in the display collector; not a WinForms app. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <Resource Include="Resources\Images\*.png" />
+  </ItemGroup>
+
+</Project>
