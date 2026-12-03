@@ -189,7 +189,7 @@ public sealed record DisplaySnapshot(
         {
             if (DiagonalInches is null) return Resolution;
             var inches = Math.Round(DiagonalInches.Value, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
-            return $"{inches}-inch ({Resolution})";
+            return $"{inches}-inch {Resolution}";
         }
     }
 

@@ -45,7 +45,7 @@ public static class HardwareCollector
             : ReadBootloader();
 
         var displaySummary = displays.Count > 0
-            ? $"{displays[0].Name} ({displays[0].Resolution})"
+            ? displays[0].Resolution
             : Loc.UnknownDisplay;
         var displayInfo = displays.Count > 0
             ? string.Join("\n\n", displays.Select(DisplayTooltip))
@@ -93,19 +93,16 @@ public static class HardwareCollector
         foreach (var row in rows)
         {
             var brand = row.Str("Name") ?? "Unknown CPU";
-            foreach (var noise in new[] { "(R)", "(TM)", "(tm)", " CPU", " Processor" })
-                brand = brand.Replace(noise, "", StringComparison.OrdinalIgnoreCase);
             brand = string.Join(" ", brand.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
             var ghz = row.Num("MaxClockSpeed") / 1000d;
             var cores = (int)row.Num("NumberOfCores");
             var logical = (int)row.Num("NumberOfLogicalProcessors");
-            var hasCoreLabel = brand.Contains("-Core", StringComparison.OrdinalIgnoreCase);
 
-            var parts = new List<string>();
-            if (ghz > 0) parts.Add($"{ghz:0.#} GHz");
-            if (cores > 0 && !hasCoreLabel) parts.Add($"{cores}-Core");
-            parts.Add(brand);
+            // Preserve CPU vendor decorations ((R), (TM)) and CPU/frequency text; append @ X.XXX GHz when absent.
+            var parts = new List<string> { brand };
+            if (ghz > 0 && !brand.Contains('@'))
+                parts.Add($"@ {ghz.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)} GHz");
             names.Add(string.Join(" ", parts));
 
             var lines = new List<string>();
@@ -182,7 +179,7 @@ public static class HardwareCollector
         return (summary, string.Join("\n", lines), string.Join("\n", redactedLines));
     }
 
-    private sealed record Gpu(string Name, string Vram, string Driver, string Info);
+    private sealed record Gpu(string Name, string Vram, string Info);
 
     private static (string Summary, List<Gpu> Value) ReadGpu()
     {
@@ -195,27 +192,43 @@ public static class HardwareCollector
         var gpus = new List<Gpu>();
         foreach (var row in rows)
         {
-            var name = row.Str("Name")!;
+            var rawName = row.Str("Name")!;
+            var videoProcessor = row.Str("VideoProcessor") ?? "";
+            var name = CleanGpuName(rawName);
+            // Windows often calls AMD iGPUs just "AMD Radeon(TM) Graphics"; 0x1506 is Radeon 610M.
+            if (name.Equals("Radeon Graphics", StringComparison.OrdinalIgnoreCase)
+                && (videoProcessor.Contains("0x1506", StringComparison.OrdinalIgnoreCase)
+                    || rawName.Contains("610M", StringComparison.OrdinalIgnoreCase)))
+                name = "Radeon 610M";
             var vram = "";
-            if (registry.TryGetValue(name, out var bytes) && bytes > 0)
+            if (registry.TryGetValue(rawName, out var bytes) && bytes > 0)
                 vram = Format.Bytes(bytes);
             else if (row.Num("AdapterRAM") > 0)
                 vram = $"~{Format.Bytes(row.Num("AdapterRAM"))}";
 
-            var driver = row.Str("DriverVersion") ?? "";
             var details = new List<string> { name };
             if (vram.Length > 0) details.Add($"VRAM: {vram}");
-            if (driver.Length > 0) details.Add($"Driver: {driver}");
-            if (!Wmi.IsPlaceholder(row.Str("VideoProcessor"))) details.Add($"Processor: {row.Str("VideoProcessor")}");
-            gpus.Add(new Gpu(name, vram, driver, string.Join("\n", details)));
+            if (!Wmi.IsPlaceholder(videoProcessor)) details.Add($"Processor: {videoProcessor}");
+            gpus.Add(new Gpu(name, vram, string.Join("\n", details)));
         }
 
         var first = gpus[0];
-        var suffix = new List<string>();
-        if (first.Vram.Length > 0) suffix.Add(first.Vram);
-        if (first.Driver.Length > 0) suffix.Add(first.Driver);
-        var summary = suffix.Count > 0 ? $"{first.Name} ({string.Join(", ", suffix)})" : first.Name;
+        // No parentheses and no driver version: "AMD Radeon Graphics 537 MB".
+        var summary = first.Vram.Length > 0 ? $"{first.Name} {first.Vram}" : first.Name;
         return (summary, gpus);
+    }
+
+    private static string CleanGpuName(string name)
+    {
+        var original = name;
+        foreach (var noise in new[] { "(R)", "(TM)", "(tm)", "(r)", "®", "™", "Advanced Micro Devices", "NVIDIA", "nVidia", "AMD", "ATI", "GeForce", "Corporation", "Ltd.", "Inc." })
+            name = name.Replace(noise, "", StringComparison.OrdinalIgnoreCase);
+        name = name.Replace("Intel(R)", "", StringComparison.OrdinalIgnoreCase)
+                   .Replace("Intel", "", StringComparison.OrdinalIgnoreCase);
+        name = name.Replace("SUPER", "Super", StringComparison.OrdinalIgnoreCase);
+        var cleaned = string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        // Fall back to original name if cleaning removed everything.
+        return cleaned.Length > 0 ? cleaned : string.Join(" ", original.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     /// <summary>REG_QWORD VRAM from the display adapter registry, more accurate than AdapterRAM's 32-bit limit.</summary>
@@ -405,13 +418,14 @@ public static class HardwareCollector
 
             var name = monitor is not null ? WmiUtf16(monitor["UserFriendlyName"]) : "";
             if (string.IsNullOrWhiteSpace(name)) name = DisplayNative.MonitorName(device);
-            if (string.IsNullOrWhiteSpace(name)) name = $"Display {result.Count + 1}";
+            if (string.IsNullOrWhiteSpace(name) || name.Contains("Generic PnP Monitor", StringComparison.OrdinalIgnoreCase))
+                name = $"Display {result.Count + 1}";
 
             var current = DisplayNative.CurrentMode(device);
-            var native = DisplayNative.NativeMode(device);
             var logical = (screen.Bounds.Width, screen.Bounds.Height);
-            var nativeWidth = native.Item1 > 0 ? native.Item1 : current.Width > 0 ? current.Width : logical.Width;
-            var nativeHeight = native.Item2 > 0 ? native.Item2 : current.Height > 0 ? current.Height : logical.Height;
+            // Use the display's currently selected mode, not the maximum available/native resolution.
+            var nativeWidth = current.Width > 0 ? current.Width : logical.Width;
+            var nativeHeight = current.Height > 0 ? current.Height : logical.Height;
             var scale = DisplayNative.ScaleFactor(screen.Bounds);
 
             double? inches = null;
@@ -421,8 +435,7 @@ public static class HardwareCollector
                 var h = panel.Num("MaxVerticalImageSize");
                 if (w > 0 && h > 0) inches = Math.Sqrt(w * w + h * h) / 2.54;
             }
-            var rotated = screen.Bounds.Width > screen.Bounds.Height != (nativeWidth > nativeHeight);
-            if (rotated) (nativeWidth, nativeHeight) = (nativeHeight, nativeWidth);
+            // EnumDisplaySettings already reports the active orientation; no extra swap.
 
             var vendor = VendorNumber(monitor is not null ? WmiUtf16(monitor["ManufacturerName"]) : "");
             var modelNumber = 0;
