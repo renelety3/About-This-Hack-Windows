@@ -214,7 +214,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string SerialDisplay => IsSerialHidden ? "••••••••••••" : Overview.SerialNumber;
     public string SerialTooltipDisplay => IsSerialHidden ? Overview.SerialTooltipRedacted : Overview.SerialTooltip;
     public string SerialToggleLabel => IsSerialHidden ? Loc.ShowSerial : Loc.HideSerial;
-    public string AppVersionText => $"v{App.AppVersion}";
+    public string AppVersionText => $"v{App.AppVersionName}";
     public string AppNameText => Loc.AppName;
 
     public string StatusText

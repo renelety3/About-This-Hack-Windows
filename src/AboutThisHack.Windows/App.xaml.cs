@@ -9,7 +9,8 @@ namespace AboutThisHack.Windows;
 /// </summary>
 public partial class App : System.Windows.Application
 {
-    public static readonly Version AppVersion = new(1, 0, 0);
+    public static readonly Version AppVersion = new(2, 0, 0);
+    public const string AppVersionName = "2.00-BETA";
 
     public App()
     {
