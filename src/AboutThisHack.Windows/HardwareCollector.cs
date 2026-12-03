@@ -1,6 +1,7 @@
 using System.IO;
 using System.Management;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace AboutThisHack.Windows;
@@ -194,12 +195,8 @@ public static class HardwareCollector
         {
             var rawName = row.Str("Name")!;
             var videoProcessor = row.Str("VideoProcessor") ?? "";
-            var name = CleanGpuName(rawName);
-            // Windows often calls AMD iGPUs just "AMD Radeon(TM) Graphics"; 0x1506 is Radeon 610M.
-            if (name.Equals("Radeon Graphics", StringComparison.OrdinalIgnoreCase)
-                && (videoProcessor.Contains("0x1506", StringComparison.OrdinalIgnoreCase)
-                    || rawName.Contains("610M", StringComparison.OrdinalIgnoreCase)))
-                name = "Radeon 610M";
+            var pnpDeviceId = row.Str("PNPDeviceID") ?? "";
+            var name = GpuModelName(rawName, videoProcessor, pnpDeviceId);
             var vram = "";
             if (registry.TryGetValue(rawName, out var bytes) && bytes > 0)
                 vram = Format.Bytes(bytes);
@@ -212,24 +209,67 @@ public static class HardwareCollector
             gpus.Add(new Gpu(name, vram, string.Join("\n", details)));
         }
 
-        var first = gpus[0];
-        // No parentheses and no driver version: "AMD Radeon Graphics 537 MB".
-        var summary = first.Vram.Length > 0 ? $"{first.Name} {first.Vram}" : first.Name;
+        // No parentheses and no driver version. List every GPU with its own model + VRAM.
+        var summary = string.Join("; ", gpus.Select(g => g.Vram.Length > 0 ? $"{g.Name} {g.Vram}" : g.Name));
         return (summary, gpus);
     }
 
     private static string CleanGpuName(string name)
     {
         var original = name;
-        foreach (var noise in new[] { "(R)", "(TM)", "(tm)", "(r)", "®", "™", "Advanced Micro Devices", "NVIDIA", "nVidia", "AMD", "ATI", "GeForce", "Corporation", "Ltd.", "Inc." })
+        foreach (var noise in new[] { "(R)", "(TM)", "(tm)", "(r)", "®", "™", "Advanced Micro Devices", "NVIDIA", "nVidia", "Nvidia", "AMD", "ATI", "GeForce", "Corporation", "Ltd.", "Inc.", "Processor", "GPU" })
             name = name.Replace(noise, "", StringComparison.OrdinalIgnoreCase);
         name = name.Replace("Intel(R)", "", StringComparison.OrdinalIgnoreCase)
                    .Replace("Intel", "", StringComparison.OrdinalIgnoreCase);
+        name = Regex.Replace(name, @"\(0x[0-9A-Fa-f]+\)", "");
+        name = Regex.Replace(name, @"\bGraphics Processor\b", "Graphics", RegexOptions.IgnoreCase);
         name = name.Replace("SUPER", "Super", StringComparison.OrdinalIgnoreCase);
         var cleaned = string.Join(" ", name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         // Fall back to original name if cleaning removed everything.
         return cleaned.Length > 0 ? cleaned : string.Join(" ", original.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
+
+    private static string GpuModelName(string rawName, string videoProcessor, string pnpDeviceId)
+    {
+        var name = CleanGpuName(rawName);
+        if (!IsGenericGpuName(name)) return name;
+
+        var fromProcessor = CleanGpuName(videoProcessor);
+        if (!IsGenericGpuName(fromProcessor)) return fromProcessor;
+
+        var id = ExtractDeviceId(pnpDeviceId) ?? ExtractHexId(videoProcessor);
+        if (id is not null && KnownGpuName(id) is { Length: > 0 } known) return known;
+
+        return name;
+    }
+
+    private static bool IsGenericGpuName(string name) => name.Length == 0
+        || name.Equals("Radeon Graphics", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Radeon Graphics Processor", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Graphics", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("UHD Graphics", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("HD Graphics", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Intel Graphics", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("VGA", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Unknown GPU", StringComparison.OrdinalIgnoreCase);
+
+    private static string? ExtractDeviceId(string pnp)
+    {
+        var match = Regex.Match(pnp, @"DEV_([0-9A-Fa-f]{4})", RegexOptions.IgnoreCase);
+        return match.Success ? match.Groups[1].Value : null;
+    }
+
+    private static string? ExtractHexId(string value)
+    {
+        var match = Regex.Match(value, @"0x([0-9A-Fa-f]{4})", RegexOptions.IgnoreCase);
+        return match.Success ? match.Groups[1].Value : null;
+    }
+
+    private static string KnownGpuName(string deviceId) => deviceId.ToUpperInvariant() switch
+    {
+        "1506" => "Radeon 610M",
+        _ => "",
+    };
 
     /// <summary>REG_QWORD VRAM from the display adapter registry, more accurate than AdapterRAM's 32-bit limit.</summary>
     private static Dictionary<string, long> VramRegistry()
