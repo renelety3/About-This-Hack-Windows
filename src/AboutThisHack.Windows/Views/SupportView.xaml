@@ -41,6 +41,8 @@
                             Command="{Binding OpenInstallCommand}" FontWeight="SemiBold" />
                     <Button Content="{x:Static local:Loc.EditIdentity}" Style="{StaticResource MacButton}"
                             Command="{Binding OpenEditIdentityCommand}" Margin="8,0,0,0" />
+                    <Button Content="{x:Static local:Loc.EditHardware}" Style="{StaticResource MacButton}"
+                            Command="{Binding OpenEditHardwareCommand}" Margin="8,0,0,0" />
                 </StackPanel>
             </Grid>
         </Border>

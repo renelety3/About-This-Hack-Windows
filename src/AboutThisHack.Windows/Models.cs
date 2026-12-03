@@ -33,6 +33,13 @@ public static class MacOSIdentity
     public static string ModelIdentifier { get; private set; } = "MacPro8,1";
     public static string SerialOverride { get; private set; } = "";
 
+    /// <summary>User-overridable hardware rows shown on Overview.</summary>
+    public static string CpuOverride { get; private set; } = "";
+    public static string MemoryOverride { get; private set; } = "";
+    public static string StartupDiskOverride { get; private set; } = "";
+    public static string GraphicsOverride { get; private set; } = "";
+    public static string BootloaderOverride { get; private set; } = "";
+
     /// <summary>macOS 26 Tahoe and macOS 27 Golden Gate use Liquid Glass styling.</summary>
     public static bool IsGlass => Current.MajorVersion >= 26;
 
@@ -63,6 +70,11 @@ public static class MacOSIdentity
         ModelName = Prefs.GetString("macModelName", "Mac Pro (2026)");
         ModelIdentifier = Prefs.GetString("macModelIdentifier", "MacPro8,1");
         SerialOverride = Prefs.GetString("customSerial", "");
+        CpuOverride = Prefs.GetString("customCpu", "");
+        MemoryOverride = Prefs.GetString("customMemory", "");
+        StartupDiskOverride = Prefs.GetString("customStartupDisk", "");
+        GraphicsOverride = Prefs.GetString("customGraphics", "");
+        BootloaderOverride = Prefs.GetString("customBootloader", "");
     }
 
     public static void SetCurrent(MacVersion version)
@@ -97,6 +109,26 @@ public static class MacOSIdentity
         Prefs.Set("macModelIdentifier", ModelIdentifier);
         Prefs.Set("customSerial", SerialOverride);
         Changed?.Invoke();
+    }
+
+    public static void SetHardware(string cpu, string memory, string startupDisk, string graphics, string bootloader)
+    {
+        CpuOverride = cpu.Trim();
+        MemoryOverride = memory.Trim();
+        StartupDiskOverride = startupDisk.Trim();
+        GraphicsOverride = graphics.Trim();
+        BootloaderOverride = bootloader.Trim();
+        Prefs.Set("customCpu", CpuOverride);
+        Prefs.Set("customMemory", MemoryOverride);
+        Prefs.Set("customStartupDisk", StartupDiskOverride);
+        Prefs.Set("customGraphics", GraphicsOverride);
+        Prefs.Set("customBootloader", BootloaderOverride);
+        Changed?.Invoke();
+    }
+
+    public static void ClearHardware()
+    {
+        SetHardware("", "", "", "", "");
     }
 }
 

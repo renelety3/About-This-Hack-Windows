@@ -152,6 +152,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var editor = new EditIdentityWindow { Owner = Application.Current.MainWindow };
             editor.ShowDialog();
         });
+        OpenEditHardwareCommand = new RelayCommand(_ =>
+        {
+            var editor = new CustomHardwareWindow { Owner = Application.Current.MainWindow };
+            editor.ShowDialog();
+        });
         MacOSIdentity.Changed += OnMacVersionChanged;
         CustomLogoStore.Changed += () => Application.Current.Dispatcher.Invoke(RefreshLogo);
 
@@ -231,6 +236,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand OpenSettingsCommand { get; }
     public ICommand OpenInstallCommand { get; }
     public ICommand OpenEditIdentityCommand { get; }
+    public ICommand OpenEditHardwareCommand { get; }
 
     private void OnMacVersionChanged()
     {

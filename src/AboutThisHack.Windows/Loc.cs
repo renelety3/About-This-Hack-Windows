@@ -114,6 +114,14 @@ public static class Loc
         ["CustomSerialHint"] = "Leave empty to use the hardware serial",
         ["Apply"] = "Apply",
         ["ResetIdentity"] = "Reset",
+        ["EditHardware"] = "Edit hardware…",
+        ["EditHardwareTitle"] = "Custom hardware",
+        ["CustomCpu"] = "Processor",
+        ["CustomMemory"] = "Memory",
+        ["CustomStartupDisk"] = "Startup Disk",
+        ["CustomGraphics"] = "Graphics",
+        ["CustomBootloader"] = "Bootloader",
+        ["CustomHardwareHint"] = "Leave empty to use values read from this machine",
     };
 
     private static readonly Dictionary<string, string> Russian = new()
@@ -218,6 +226,14 @@ public static class Loc
         ["CustomSerialHint"] = "Оставьте пустым, чтобы брать серийник железа",
         ["Apply"] = "Применить",
         ["ResetIdentity"] = "Сбросить",
+        ["EditHardware"] = "Изменить железо…",
+        ["EditHardwareTitle"] = "Свои данные о железе",
+        ["CustomCpu"] = "Процессор",
+        ["CustomMemory"] = "Память",
+        ["CustomStartupDisk"] = "Загрузочный диск",
+        ["CustomGraphics"] = "Графика",
+        ["CustomBootloader"] = "Загрузчик",
+        ["CustomHardwareHint"] = "Оставьте пустым, чтобы брать значения этой машины",
     };
 
     private static readonly Dictionary<string, string> Spanish = new()
@@ -371,4 +387,12 @@ public static class Loc
     public static string CustomSerialHint => Get("CustomSerialHint");
     public static string Apply => Get("Apply");
     public static string ResetIdentity => Get("ResetIdentity");
+    public static string EditHardware => Get("EditHardware");
+    public static string EditHardwareTitle => Get("EditHardwareTitle");
+    public static string CustomCpu => Get("CustomCpu");
+    public static string CustomMemory => Get("CustomMemory");
+    public static string CustomStartupDisk => Get("CustomStartupDisk");
+    public static string CustomGraphics => Get("CustomGraphics");
+    public static string CustomBootloader => Get("CustomBootloader");
+    public static string CustomHardwareHint => Get("CustomHardwareHint");
 }
