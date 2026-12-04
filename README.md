@@ -4,7 +4,7 @@ A Windows port of [About This Hack](https://github.com/0xCUB3/About-This-Hack) i
 
 The application works **perfectly in wacOS**. **MyDockFinder has not been checked.** It currently runs in **experimental mode**.
 
-- wacOS: wacOS has been removed; **renzyxx removed their GitHub account. R.I.P.**
+- wacOS: wacOS has been removed; **renzyxx removed their GitHub account. R.I.P.** wacOS download (Google Drive): https://drive.google.com/file/d/1WdWaP-vOEUANPBNgoTjJ4YtFoCg2ywUN/view?usp=sharing
 - My GitHub / user projects: https://github.com/renelety3
 
 ## Screenshot
