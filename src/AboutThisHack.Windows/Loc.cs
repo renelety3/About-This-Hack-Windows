@@ -43,6 +43,7 @@ public static class Loc
         ["Help"] = "Help",
         ["SelectAll"] = "Select All",
         ["Repo"] = "GitHub Repository",
+        ["WindowsPortRepo"] = "Windows Port GitHub",
         ["Issues"] = "Report an Issue…",
         ["HelpSupport"] = "About This Hack Help",
         ["SupportMacOS"] = "macOS Help",
@@ -155,6 +156,7 @@ public static class Loc
         ["Help"] = "Справка",
         ["SelectAll"] = "Выделить всё",
         ["Repo"] = "Репозиторий GitHub",
+        ["WindowsPortRepo"] = "Windows Port GitHub",
         ["Issues"] = "Сообщить об ошибке…",
         ["HelpSupport"] = "Справка: Об этом взломе",
         ["SupportMacOS"] = "Справка по macOS",
@@ -316,6 +318,7 @@ public static class Loc
     public static string Help => Get("Help");
     public static string SelectAll => Get("SelectAll");
     public static string Repo => Get("Repo");
+    public static string WindowsPortRepo => Get("WindowsPortRepo");
     public static string Issues => Get("Issues");
     public static string HelpSupport => Get("HelpSupport");
     public static string SupportMacOS => Get("SupportMacOS");

@@ -91,6 +91,7 @@ public static class Prefs
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     public const string RepoUrl = "https://github.com/0xCUB3/About-This-Hack";
+    public const string WindowsPortRepoUrl = "https://github.com/renelety3/About-This-Hack-Windows";
     public const string IssuesUrl = RepoUrl + "/issues";
     public const string MacUserGuideUrl = "https://support.apple.com/guide/mac-help/welcome/mac";
     public const string WhatsNewUrl = "https://www.apple.com/macos/";

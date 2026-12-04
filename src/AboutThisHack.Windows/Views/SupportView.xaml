@@ -28,6 +28,8 @@
                         Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static local:MainViewModel.RepoUrl}" />
                 <Button Content="{x:Static local:Loc.Issues}" Style="{StaticResource MacButton}" Margin="8,0,0,0"
                         Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static local:MainViewModel.IssuesUrl}" />
+                <Button Content="{x:Static local:Loc.WindowsPortRepo}" Style="{StaticResource MacButton}" Margin="8,0,0,0"
+                        Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static local:MainViewModel.WindowsPortRepoUrl}" />
             </StackPanel>
 
             <!-- Three-line menu, moved here from the title bar. -->

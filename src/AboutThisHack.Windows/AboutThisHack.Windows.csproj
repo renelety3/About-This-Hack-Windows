@@ -8,8 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>About This Hack</AssemblyName>
     <RootNamespace>AboutThisHack.Windows</RootNamespace>
-    <Version>2.1.0</Version>
-    <InformationalVersion>2.1.0</InformationalVersion>
+    <Version>2.1.0.1</Version>
+    <InformationalVersion>2.1.0.1 Hot Fix</InformationalVersion>
     <Company>About This Hack contributors</Company>
     <Product>About This Hack for Windows</Product>
   </PropertyGroup>
