@@ -7,7 +7,7 @@ namespace AboutThisHack.Windows;
 /// original application's newest supported release. Only the OS identity is emulated — all
 /// hardware values come from the real Windows machine.
 /// </summary>
-public sealed record MacVersion(string Key, string Name, string Version, string Build, string Artwork, int DarwinMajor)
+public sealed record MacVersion(string Key, string Name, string Version, string Build, string Artwork, int DarwinMajor, string? Prefix = null)
 {
     public string Kernel =>
         $"Darwin Kernel Version {DarwinMajor}.0.0: Mon Aug 24 20:12:00 PDT 2026; " +
@@ -15,6 +15,7 @@ public sealed record MacVersion(string Key, string Name, string Version, string 
         "System Integrity Protection: Enabled";
 
     public int MajorVersion => int.TryParse(Version.Split('.')[0], out var n) ? n : 0;
+    public string OsPrefix => Prefix ?? MacOSIdentity.Prefix;
 }
 
 /// <summary>
@@ -43,7 +44,12 @@ public static class MacOSIdentity
     /// <summary>macOS 26 Tahoe and macOS 27 Golden Gate use Liquid Glass styling.</summary>
     public static bool IsGlass => Current.MajorVersion >= 26;
 
-    public static readonly MacVersion BigSur = new("bigSur", "Big Sur", "11.7.10", "20G1427", "Unknown", 20);
+    public static readonly MacVersion ElCapitan = new("elCapitan", "El Capitan", "10.11.6", "15G31", "ElCapitan", 15, Prefix: "OS X");
+    public static readonly MacVersion Sierra = new("sierra", "Sierra", "10.12.6", "16G29", "Sierra", 16);
+    public static readonly MacVersion HighSierra = new("highSierra", "High Sierra", "10.13.6", "17G14042", "HighSierra", 17);
+    public static readonly MacVersion Mojave = new("mojave", "Mojave", "10.14.6", "18G103", "Mojave", 18);
+    public static readonly MacVersion Catalina = new("catalina", "Catalina", "10.15.7", "19H15", "Catalina", 19);
+    public static readonly MacVersion BigSur = new("bigSur", "Big Sur", "11.7.10", "20G1427", "BigSur", 20);
     public static readonly MacVersion Monterey = new("monterey", "Monterey", "12.7.6", "21G1326", "Monterey", 21);
     public static readonly MacVersion Ventura = new("ventura", "Ventura", "13.6.9", "22G740", "Ventura", 22);
     public static readonly MacVersion Sonoma = new("sonoma", "Sonoma", "14.7.8", "23J1234", "Sonoma", 23);
@@ -52,7 +58,7 @@ public static class MacOSIdentity
     public static readonly MacVersion GoldenGate = new("goldenGate", "Golden Gate", "27.0", "27A101", "Golden Gate", 27);
 
     public static readonly IReadOnlyList<MacVersion> All =
-        new[] { BigSur, Monterey, Ventura, Sonoma, Sequoia, Tahoe, GoldenGate };
+        new[] { ElCapitan, Sierra, HighSierra, Mojave, Catalina, BigSur, Monterey, Ventura, Sonoma, Sequoia, Tahoe, GoldenGate };
 
     public static MacVersion Current { get; private set; } = GoldenGate;
     public static event Action? Changed;
@@ -310,7 +316,7 @@ public sealed record HardwareSnapshot(
 {
     public OverviewSnapshot ToOverview() => new()
     {
-        OsPrefix = MacOSIdentity.Prefix,
+        OsPrefix = MacOSIdentity.Current.OsPrefix,
         OsName = MacOSIdentity.Name,
         OsVersionString = string.Format(Loc.VersionFormat, MacOSIdentity.Version, MacOSIdentity.Build),
         OsBuildTooltip = MacOSIdentity.Kernel,

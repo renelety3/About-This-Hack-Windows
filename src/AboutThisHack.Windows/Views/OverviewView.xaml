@@ -22,7 +22,7 @@
             <StackPanel Grid.Row="0">
                 <TextBlock FontSize="25" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
                     <Run Text="{Binding Overview.OsPrefix}" />
-                    <Run Text=" " />
+                    <Run Text=" " FontSize="1" />
                     <Run Text="{Binding Overview.OsName}" FontWeight="Normal" />
                 </TextBlock>
                 <TextBlock Text="{Binding Overview.OsVersionString}" Style="{StaticResource SecondaryText}"
