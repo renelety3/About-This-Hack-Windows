@@ -13,7 +13,7 @@ The application works **perfectly in wacOS**. **MyDockFinder has not been checke
 
 ## Overview
 
-Like the original, the app shows hardware information in an “About This Mac” style, but on Windows it intentionally presents the system as **macOS 27 Golden Gate** by default (matching name, version `27.0 (27A101)`, Darwin tooltip, Golden Gate artwork). You can switch the emulated macOS version from **Support → Install macOS…** between Big Sur 11 and Golden Gate 27.
+Like the original, the app shows hardware information in an “About This Mac” style, but on Windows it intentionally presents the system as **macOS 27 Golden Gate** by default (matching name, version `27.0 (27A101)`, Darwin tooltip, Golden Gate artwork). You can switch the emulated macOS version from **Support → Install macOS…** between OS X El Capitan 10.11 and Golden Gate 27 (macOS 10.11-27).
 
 All hardware values are read from the **real Windows machine** via WMI/CIM and the Win32 API. Only the OS identity (and optionally model/bootloader/serial/logo) is emulated.
 
@@ -78,7 +78,7 @@ Convenience launcher: `build-and-run.cmd`.
 
 In `src/AboutThisHack.Windows/Models.cs`:
 
-- `MacOSIdentity.All` — macOS Big Sur 11 … Golden Gate 27; current version is `macOSVersion` in `prefs.json` and editable in **Support → Install macOS…**;
+- `MacOSIdentity.All` — macOS 10.11-27; current version is `macOSVersion` in `prefs.json` and editable in **Support → Install macOS…**;
 - `MacOSIdentity.IsGlass` — Liquid Glass for emulated macOS 26/27 (`MajorVersion >= 26`);
 - `MacOSIdentity.SpoofBootloader` — show OpenCore instead of Windows Boot Manager;
 - `MacOSIdentity.SpoofModel`, `ModelName`, `ModelIdentifier` — “Hackintosh” model instead of the Windows PC model; editable in **Support → Edit model & serial…**;
